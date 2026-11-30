@@ -1,4 +1,4 @@
-_Created: 05-07-2026 · Last updated: 18-11-2026_
+_Created: 05-07-2026 · Last updated: 30-11-2026_
 
 # Changelog
 
@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 <!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
 
+## [0.1.2] - 2026-11-30
+
+- Cite & DOI surfaces made dictionaries-only: dropped the ArabicInSanskrit + GreekInSanskrit rows (Zenodo 10.5281/zenodo.23151288 / 10.5281/zenodo.23151336) from the hub `index.html` `#cite` table and regenerated `cite.html` via `scripts/cite_page_sync.py` — both repos are research workspaces, not dictionaries, so they don't belong on a "Dictionary DOIs" page; `--check` green at 35 DOI rows + umbrella. (MG DOI-placement programme, 21-11-2026)
 ## [0.1.1] - 2026-11-18
 ### Added
 - Standalone, deep-linkable **Cite & DOI page** (`cite.html`): hero umbrella-DOI cite line plus the
