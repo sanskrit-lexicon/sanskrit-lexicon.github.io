@@ -479,7 +479,11 @@ def build_dictionaries_sitemap():
     """urlset for the org-root hub + every dictionary landing page."""
     from datetime import date
     today = date.today().isoformat()
-    urls = [(f"{ORG}/", "1.0")] + [(f"{ORG}/{repo}/", "0.8") for repo in DICTS]
+    # cite.html is a published surface (H7887 Cite & DOI page) and is listed in
+    # the committed dictionaries.xml — omitting it here makes a routine
+    # `--sitemap` regen silently drop it from the search-engine sitemap.
+    urls = ([(f"{ORG}/", "1.0"), (f"{ORG}/cite.html", "0.9")]
+            + [(f"{ORG}/{repo}/", "0.8") for repo in DICTS])
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, pr in urls:
@@ -509,8 +513,26 @@ if __name__ == "__main__":
         (base / "sitemap.xml").write_text(build_sitemap_index(), encoding="utf-8")
         print(f"wrote {base / 'dictionaries.xml'} + {base / 'sitemap.xml'}")
     elif args and args[0] == "--hub":
+        # The committed org-root index.html is hand-maintained (H7887 added the
+        # #cite table, rendered by scripts/cite_page_sync.py) and has drifted
+        # from this template. Writing the fresh hub would hand the next commit a
+        # file that silently removes the Cite & DOI table from the published
+        # landing page — the exact clobber class cite_page_sync.py exists for,
+        # on the one surface that script does NOT guard. Fail loud, write
+        # nothing, same philosophy as `cite_page_sync.py --check`.
+        root_hub = Path(__file__).resolve().parents[2] / "index.html"
+        fresh = build_hub()
+        if root_hub.is_file() and root_hub.read_text(encoding="utf-8") != fresh:
+            raise SystemExit(
+                "DRIFT: committed org-root index.html no longer matches "
+                "build_hub() output (hand-maintained since H7887 added the #cite "
+                "table, which this generator does not render). Committing this "
+                "output would silently remove the Cite & DOI table from the "
+                "published landing page. Edit index.html by hand (it is the "
+                "source of truth for scripts/cite_page_sync.py) or extend the "
+                "HUB template first; refusing to write.")
         base.mkdir(parents=True, exist_ok=True)
-        (base / "index.html").write_text(build_hub(), encoding="utf-8")
+        (base / "index.html").write_text(fresh, encoding="utf-8")
         print(f"wrote {base / 'index.html'} (org-root hub)")
     else:
         for repo in (args or list(DICTS)):
